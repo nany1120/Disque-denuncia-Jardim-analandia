@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html>
+<head>
+<link rel="stylesheet" href="style.css">
+<title>Início</title>
+</head>
+<body>
+
+<header>
+<h1>Segurança no Bairro</h1>
+
+<nav>
+<a href="index.html">Início</a>
+<a href="sobre.html">Sobre</a>
+<a href="contatos.html">Contatos</a>
+<a href="login.html">Login</a>
+<a href="register.html">Cadastro</a>
+<a href="denuncia.html">Denúncia</a>
+<a href="estatisticas.html">Estatísticas</a>
+</nav>
+</header>
+
+<div class="container">
+
+<h2>Juntos por um bairro mais seguro</h2>
+
+<img src="mascot.png" width="200">
+
+</div>
+
+</body>
+</html>
+<div class="container">
+<h2>Sobre o Projeto</h2>
+
+<p>
+Este projeto foi desenvolvido pela escola PEI Asdrubal do Nascimento Queiroz
+com o objetivo de melhorar a segurança do bairro através da análise de denúncias.
+</p>
+
+<p><b>Créditos:</b> Alunos, Professor orientador e escola.</p>
+</div>
+<div class="container">
+<h2>Sobre o Projeto</h2>
+
+<p>
+Este projeto foi desenvolvido pela escola PEI Asdrubal do Nascimento Queiroz
+com o objetivo de melhorar a segurança do bairro através da análise de denúncias.
+</p>
+
+<p><b>Créditos:</b> Alunos, Professor orientador e escola.</p>
+</div>
+<div class="container">
+<h2>Contatos</h2>
+
+<p>Email: denunciadisque62@gmail.com</p>
+<p>Polícia: 190</p>
+</div>
+<div class="container">
+<h2>Cadastro</h2>
+
+<input id="user" placeholder="Usuário">
+<input id="pass" type="password" placeholder="Senha">
+
+<button onclick="register()">Criar conta</button>
+</div>
+
+<script>
+async function register() {
+    let res = await fetch("http://localhost:3000/register", {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({
+            username: user.value,
+            password: pass.value
+        })
+    });
+
+    let data = await res.json();
+    alert(data.msg || data.error);
+}
+</script>
+<div class="container">
+<h2>Login</h2>
+
+<input id="user" placeholder="Usuário">
+<input id="pass" type="password" placeholder="Senha">
+
+<button onclick="login()">Entrar</button>
+</div>
+
+<script>
+async function login() {
+    let res = await fetch("http://localhost:3000/login", {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({
+            username: user.value,
+            password: pass.value
+        })
+    });
+
+    let data = await res.json();
+
+    if (data.token) {
+        localStorage.setItem("token", data.token);
+        alert("Logado!");
+        window.location.href = "denuncia.html";
+    } else {
+        alert(data.error);
+    }
+}
+</script>
+<div class="container">
+<h2>Denúncia</h2>
+
+<input id="tipo" placeholder="Tipo">
+<input id="local" placeholder="Local">
+<input id="data" type="date">
+<textarea id="descricao"></textarea>
+
+<button onclick="enviar()">Enviar</button>
+</div>
+
+<script>
+async function enviar() {
+
+let token = localStorage.getItem("token");
+
+await fetch("http://localhost:3000/denunciar", {
+    method: "POST",
+    headers: {
+        "Content-Type":"application/json",
+        "Authorization": token
+    },
+    body: JSON.stringify({
+        tipo: tipo.value,
+        local: local.value,
+        data: data.value,
+        descricao: descricao.value
+    })
+});
+
+alert("Denúncia enviada!");
+}
+</script>
+<div class="container">
+<h2>Estatísticas</h2>
+
+<div id="stats"></div>
+</div>
+
+<script>
+async function load() {
+let res = await fetch("http://localhost:3000/stats");
+let data = await res.json();
+
+let tipo = {};
+let local = {};
+
+data.forEach(d => {
+tipo[d.tipo] = (tipo[d.tipo] || 0) + 1;
+local[d.local] = (local[d.local] || 0) + 1;
+});
+
+document.getElementById("stats").innerHTML = `
+<h3>Total: ${data.length}</h3>
+
+<h3>Por tipo:</h3>
+${Object.entries(tipo).map(t => `<p>${t[0]}: ${t[1]}</p>`).join("")}
+
+<h3>Por local:</h3>
+${Object.entries(local).map(t => `<p>${t[0]}: ${t[1]}</p>`).join("")}
+`;
+}
+
+load();
+</script>
+<header>
+    <nav class="navbar">
+        <div class="logo">
+            <img src="logo.png" alt="">
+            <span>Analândia em Alerta</span>
+        </div>
+
+        <ul class="nav-links">
+            <li><a href="#">Início</a></li>
+            <li><a href="#">Denúncia</a></li>
+            <li><a href="#">Estatísticas</a></li>
+            <li><a href="#">Contatos</a></li>
+            <li><a href="#">Sobre</a></li>
+        </ul>
+    </nav>
+</header>
+
+<section class="hero">
+    <div class="hero-content">
+        <h1>Analândia <br> em Alerta</h1>
+        <p>Juntos por um bairro mais seguro.</p>
+
+        <a href="#" class="btn">Fazer Denúncia</a>
+    </div>
+
+    <div class="hero-image">
+        <img src="mascote.png" alt="Mascote">
+    </div>
+</section>
+<section class="status">
+    <h2>Estamos há <span>23</span> dias sem crimes relatados.</h2>
+</section>
+
+<section class="cards-section">
+
+    <div class="card">
+        <h3>📝 Denúncias</h3>
+        <p>Registre ocorrências de forma rápida.</p>
+        <a href="#" class="card-btn">Saiba Mais</a>
+    </div>
+
+    <div class="card">
+        <h3>📊 Estatísticas</h3>
+        <p>Acompanhe os dados do bairro.</p>
+        <a href="#" class="card-btn">Saiba Mais</a>
+    </div>
+
+    <div class="card">
+        <h3>☎️ Contatos</h3>
+        <p>Telefones úteis de emergência.</p>
+        <a href="#" class="card-btn">Saiba Mais</a>
+    </div>
+
+</section>
+
+<footer>
+    <h2>Analândia em Alerta</h2>
+    <p>Sistema Comunitário de Segurança</p>
+
+    <br>
+
+    <p><strong>Desenvolvido por:</strong></p>
+    <p>Ana Luiza Francisca de Souza</p>
+    <p>Letícia Oliveira da Silva</p>
+    <p>Joabson Goldembe Da Silva</p>
+</footer>
+<section class="denuncia-container">
+
+    <h1>Registrar Denúncia</h1>
+
+    <form>
+
+        <div class="campo">
+            <label>Tipo da Ocorrência</label>
+            <select>
+                <option>Roubo</option>
+                <option>Furto</option>
+                <option>Vandalismo</option>
+                <option>Tráfico de Drogas</option>
+                <option>Outro</option>
+            </select>
+        </div>
+
+        <div class="campo">
+            <label>Local da Ocorrência</label>
+            <input type="text" placeholder="Digite o local">
+        </div>
+
+        <div class="campo">
+            <label>Data da Ocorrência</label>
+            <input type="date">
+        </div>
+
+        <div class="campo">
+            <label>Descrição</label>
+            <textarea rows="8"></textarea>
+        </div>
+
+        <div class="anonimo">
+            <input type="checkbox" id="anonimo">
+            <label for="anonimo">Denúncia Anônima</label>
+        </div>
+
+        <button type="submit">
+            Enviar Denúncia
+        </button>
+
+    </form>
+
+</section>
+<select required>
+<input type="text" required>
+<input type="date" required>
+<textarea required></textarea>
+<div class="contador-seguranca">
+    <h2>
+        Estamos há <span id="diasSemOcorrencia">0</span>
+        dias sem ocorrências registradas.
+    </h2>
+</div>
+<h2>
+    Estamos há
+    <span><?php echo $dias; ?></span>
+    dias sem ocorrências registradas.
+</h2>
+<h2>
+    Estamos há
+    <span id="diasSemOcorrencia">0</span>
+    dias sem ocorrências registradas.
+</h2>
